@@ -103,4 +103,10 @@ public class StructureTeleporter {
             return new BlockPos(x, 70, z);
         }
 
-        int topY = level.get
+        int topY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (topY <= level.getMinY()) {
+            return new BlockPos(x, 80, z);
+        }
+        return new BlockPos(x, topY, z);
+    }
+}
