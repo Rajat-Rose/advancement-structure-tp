@@ -22,7 +22,7 @@ import java.util.List;
 public class StructureTeleporter {
 
     public static void teleportToRandomStructure(ServerPlayer player) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         if (server == null) return;
 
         var registry = server.registryAccess().lookupOrThrow(Registries.STRUCTURE);
