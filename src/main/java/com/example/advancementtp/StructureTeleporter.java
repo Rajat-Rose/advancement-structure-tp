@@ -14,9 +14,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
-import java.util.Set;
 
 public class StructureTeleporter {
 
@@ -53,18 +54,23 @@ public class StructureTeleporter {
             if (result != null) {
                 BlockPos pos = result.getFirst();
                 BlockPos safePos = findSafeY(targetLevel, pos.getX(), pos.getZ());
-                player.teleportTo(
+                Vec3 dest = new Vec3(safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5);
+
+                TeleportTransition transition = new TeleportTransition(
                         targetLevel,
-                        safePos.getX() + 0.5,
-                        safePos.getY(),
-                        safePos.getZ() + 0.5,
-                        Set.of(),
+                        dest,
+                        Vec3.ZERO,
                         player.getYRot(),
                         player.getXRot(),
-                        true
+                        TeleportTransition.DO_NOTHING
                 );
+                player.teleport(transition);
+
+                String structureName = chosen.unwrapKey()
+                        .map(k -> k.identifier().getPath())
+                        .orElse("unknown_structure");
                 player.sendSystemMessage(Component.literal(
-                        "§6Teleported to: §e" + chosen.key().location().getPath()
+                        "§6Teleported to: §e" + structureName
                 ));
                 return;
             }
@@ -97,10 +103,4 @@ public class StructureTeleporter {
             return new BlockPos(x, 70, z);
         }
 
-        int topY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        if (topY <= level.getMinY()) {
-            return new BlockPos(x, 80, z);
-        }
-        return new BlockPos(x, topY, z);
-    }
-}
+        int topY = level.get
