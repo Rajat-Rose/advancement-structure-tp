@@ -183,7 +183,10 @@ public class StructureTeleporter {
         if (!state.getFluidState().isEmpty()) {
             return false;
         }
-        return !state.blocksMotion() && !isHazardousBlock(state);
+        if (state.isAir()) {
+            return true;
+        }
+        return !state.isSolid() && !isHazardousBlock(state);
     }
 
     private static boolean isHazardousFloor(BlockState state) {
